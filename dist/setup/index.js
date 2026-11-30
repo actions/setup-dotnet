@@ -43980,11 +43980,13 @@ function channelForMajor(major) {
 class DotnetVersionResolver {
     quality;
     dotnetChannel;
+    rollForward;
     inputVersion;
     resolvedArgument;
-    constructor(version, quality = '', dotnetChannel) {
+    constructor(version, quality = '', dotnetChannel, rollForward) {
         this.quality = quality;
         this.dotnetChannel = dotnetChannel;
+        this.rollForward = rollForward;
         this.inputVersion = version.trim();
         this.resolvedArgument = { type: '', value: '', qualityFlag: false };
     }
@@ -44016,6 +44018,12 @@ class DotnetVersionResolver {
             this.resolvedArgument.qualityFlag =
                 !Number.isNaN(latestChannelMajorTag) &&
                     latestChannelMajorTag >= QUALITY_INPUT_MINIMAL_MAJOR_TAG;
+            return;
+        }
+        if (this.inputVersion === '' && this.rollForward === 'latestMajor') {
+            // global.json latestMajor: newest GA release, LTS or STS
+            this.resolvedArgument.type = 'channel';
+            this.resolvedArgument.value = await this.getLatestVersion('', '');
             return;
         }
         if (this.dotnetChannel) {
@@ -44080,7 +44088,7 @@ class DotnetVersionResolver {
         }
         return this.resolvedArgument;
     }
-    async getLatestVersion(channelFilter) {
+    async getLatestVersion(channelFilter, quality = this.quality) {
         const httpClient = new lib_HttpClient('actions/setup-dotnet', [], {
             allowRetries: true,
             maxRetries: 3
@@ -44096,7 +44104,7 @@ class DotnetVersionResolver {
         releasesInfo = releasesInfo.filter(info => info['support-phase'] !== 'eol');
         // Filter out preview versions if quality is not 'preview' or 'daily'
         // If quality is not specified, we assume strict stability (GA only)
-        const normalizedQuality = (this.quality || '').toLowerCase();
+        const normalizedQuality = (quality || '').toLowerCase();
         if (!['preview', 'daily'].includes(normalizedQuality)) {
             releasesInfo = releasesInfo.filter(info => info['support-phase'] !== 'preview');
         }
@@ -44584,7 +44592,7 @@ class DotnetCoreInstaller {
             }
             info(`'check-latest' is false but no locally installed .NET SDK satisfies the '${this.version}' request. Falling back to online installation.`);
         }
-        const versionResolver = new DotnetVersionResolver(this.version, this.quality, this.dotnetChannel);
+        const versionResolver = new DotnetVersionResolver(this.version, this.quality, this.dotnetChannel, this.rollForward);
         const dotnetVersion = await versionResolver.createDotnetVersion();
         const architectureArguments = isCrossArch
             ? [
@@ -44636,7 +44644,14 @@ class DotnetCoreInstaller {
         if (dotnetInstallOutput.exitCode) {
             throw new Error(`Failed to install dotnet, exit code: ${dotnetInstallOutput.exitCode}. ${dotnetInstallOutput.stderr}`);
         }
-        return this.parseInstalledVersion(dotnetInstallOutput.stdout);
+        const installedVersion = this.parseInstalledVersion(dotnetInstallOutput.stdout);
+        if (installedVersion &&
+            this.minimumVersion &&
+            semver_default().valid(installedVersion) &&
+            semver_default().lt(installedVersion, this.minimumVersion)) {
+            throw new Error(`The installed .NET SDK ${installedVersion} is older than the global.json minimum version ${this.minimumVersion}.`);
+        }
+        return installedVersion;
     }
     async installRuntime() {
         this.validateRuntimeVersion();
