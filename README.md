@@ -488,6 +488,16 @@ You can also set `DOTNET_INSTALL_DIR` to a value based on runtime variables, suc
 >
 > Runners that can write to the default location are unaffected. When the fallback is used, `DOTNET_ROOT` and `PATH` point at the home directory, so .NET preinstalled under the system location is no longer picked up. Set `DOTNET_INSTALL_DIR` explicitly to pin the location. If no writable location is found, the action warns and keeps the default, so the installation is likely to fail.
 
+> **Tip**: On GitHub-hosted Windows runners, the `C:` drive is slower for disk-heavy work than the `D:` drive. For faster .NET installs and NuGet package restores, you can use the `D:` drive instead:
+>
+> ```yml
+> env:
+>   DOTNET_INSTALL_DIR: D:\dotnet
+>   NUGET_PACKAGES: D:\nuget\packages
+> ```
+>
+> .NET versions preinstalled on the runner under `C:\Program Files\dotnet` are not reused from this location, so the requested version is always downloaded.
+
 ## Recommended permissions
 
 When using the `setup-dotnet` action in your GitHub Actions workflow, it is recommended to set the following permissions to ensure proper functionality:
