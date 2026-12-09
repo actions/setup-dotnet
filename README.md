@@ -5,7 +5,7 @@
 
 This action sets up a [.NET CLI](https://github.com/dotnet/sdk) environment for use in actions by:
 
-- optionally download and install the requested .NET SDK version(s) and add them to the PATH
+- optionally download and install the requested .NET SDK version(s) and add them to the `PATH`
 - registering problem matchers for error output
 - setting up authentication to private package sources like GitHub Packages
 
@@ -134,7 +134,7 @@ steps:
 ```
 
 > [!NOTE]
-> Setting skip-lts-prepass: true skips the LTS runtime pre-pass, so the action won't proactively install the latest LTS runtime. The existing dotnet executable and host components will be used if present; on a clean machine, they will come from the requested SDK installation. Consequently, dotnet --info may report a different Host: Version than when the pre-pass runs.
+> Setting `skip-lts-prepass`: true skips the LTS runtime pre-pass, so the action won't proactively install the latest LTS runtime. The existing dotnet executable and host components will be used if present; on a clean machine, they will come from the requested SDK installation. Consequently, `dotnet --info` may report a different `Host: Version` than when the pre-pass runs.
 
 ## Using the `architecture` input
 
@@ -306,7 +306,7 @@ jobs:
 > [!NOTE]
 > Unless a concrete version is specified in the [`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json) file, the latest .NET version installed on the runner (including preinstalled versions) will be used [by default](https://learn.microsoft.com/en-us/dotnet/core/versions/selection#the-sdk-uses-the-latest-installed-version). To control this behavior you may want to use temporary `global.json` files:
 
-### Matrix testing with temporary global.json creation
+### Matrix testing with temporary `global.json` creation
 
 ```yml
 jobs:
@@ -454,7 +454,7 @@ In case of a multiple version installation, the `dotnet-version` output contains
           9.0.308
     - run: echo '${{ steps.stepid.outputs.dotnet-version }}' # outputs 9.0.308
 ```
-#### Installation from global.json
+#### Installation from `global.json`
 
 When the `dotnet-version` input is used along with the `global-json-file` input, the `dotnet-version` output contains the version resolved from the `global.json`.
 
@@ -479,12 +479,12 @@ Some environment variables may be necessary for your particular case or to impro
 
 | **Env.variable**      | **Description** | **Default value** |
 | ----------- | ----------- | ----------- |
-| DOTNET_INSTALL_DIR      |Specifies a directory where .NET SDKs should be installed by the action.|*default value for each OS* |
-| DOTNET_CHECK_LATEST |Fallback for the [`check-latest`](#setting-check-latest-from-the-environment) input, for workflows that cannot set it. Ignored when the input is set.|*true*|
-| DOTNET_NOLOGO      |Removes logo and telemetry message from first run of dotnet cli|*false*|
-| DOTNET_CLI_TELEMETRY_OPTOUT   |Opt-out of telemetry being sent to Microsoft|*false*|
-| DOTNET_MULTILEVEL_LOOKUP   |Configures whether the global install location is used as a fall-back|*true*|
-| NUGET_PACKAGES |Configures a path to the [NuGet `global-packages` folder](https://learn.microsoft.com/nuget/consume-packages/managing-the-global-packages-and-cache-folders)|*default value for each OS* |
+| `DOTNET_INSTALL_DIR`      |Specifies a directory where .NET SDKs should be installed by the action.|*default value for each OS* |
+| `DOTNET_CHECK_LATEST` |Fallback for the [`check-latest`](#setting-check-latest-from-the-environment) input, for workflows that cannot set it. Ignored when the input is set.|`true`|
+| `DOTNET_NOLOGO`      |Removes logo and telemetry message from first run of dotnet cli|`false`|
+| `DOTNET_CLI_TELEMETRY_OPTOUT`   |Opt-out of telemetry being sent to Microsoft|`false`|
+| `DOTNET_MULTILEVEL_LOOKUP`   |Configures whether the global install location is used as a fall-back|`true`|
+| `NUGET_PACKAGES` |Configures a path to the [NuGet `global-packages` folder](https://learn.microsoft.com/nuget/consume-packages/managing-the-global-packages-and-cache-folders)|*default value for each OS* |
 
 The default values of the `DOTNET_INSTALL_DIR` and `NUGET_PACKAGES` environment variables depend on the operation system which is used on a runner:
 | **Operation system** | `DOTNET_INSTALL_DIR` | `NUGET_PACKAGES` |
