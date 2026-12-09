@@ -134,7 +134,7 @@ steps:
 ```
 
 > [!NOTE]
-> Setting `skip-lts-prepass`: true skips the LTS runtime pre-pass, so the action won't proactively install the latest LTS runtime. The existing dotnet executable and host components will be used if present; on a clean machine, they will come from the requested SDK installation. Consequently, `dotnet --info` may report a different `Host: Version` than when the pre-pass runs.
+> Setting `skip-lts-prepass: true` skips the LTS runtime pre-pass, so the action won't proactively install the latest LTS runtime. The existing dotnet executable and host components will be used if present; on a clean machine, they will come from the requested SDK installation. Consequently, `dotnet --info` may report a different `Host: Version` than when the pre-pass runs.
 
 ## Using the `architecture` input
 
