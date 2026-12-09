@@ -32,7 +32,8 @@ For more details, see the full release notes on the [release page](https://githu
 
 See [action.yml](action.yml)
 
-**Basic**:
+### Basic
+
 ```yaml
 steps:
 - uses: actions/checkout@v7
@@ -44,7 +45,8 @@ steps:
 > [!WARNING]
 > Unless a concrete version is specified in the [`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json) file, **_the latest .NET version installed on the runner (including preinstalled versions) will be used [by default](https://learn.microsoft.com/en-us/dotnet/core/versions/selection#the-sdk-uses-the-latest-installed-version)_**. Please refer to the [documentation](https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#supported-software) for the currently preinstalled .NET SDK versions.
 
-**Multiple version installation**:
+###Multiple version installation
+
 ```yml
 steps:
 - uses: actions/checkout@v7
@@ -67,7 +69,8 @@ For exact preview/RC versions, release metadata selects the matching ASP.NET Cor
 
 `dotnet-runtime` doesn't change how the SDK is selected, so it doesn't suppress the SDK installation from `global.json`. For example, if only `dotnet-runtime` is set and the repository root contains a `global.json` file, the SDK version specified in that file is installed as well, and the `dotnet-version` output contains that SDK version.
 
-**Example: Install SDK 10 with runtimes 8 and 9**:
+###Example: Install SDK 10 with runtimes 8 and 9
+
 ```yml
 steps:
 - uses: actions/checkout@v7
@@ -106,7 +109,8 @@ The optional `dotnet-channel` input specifies the source channel for the install
 > [!NOTE]
 > The `dotnet-channel` input applies to `latest` entries in `dotnet-version` or `dotnet-runtime`; otherwise it is ignored with a warning. For `dotnet-runtime`, an `A.B.Cxx` channel uses its `A.B` channel (e.g. `8.0.1xx` installs the latest `8.0` runtime), without affecting SDK installation.
 
-**Install latest LTS version:**
+###Install latest LTS version
+
 ```yaml
 steps:
 - uses: actions/checkout@v7
@@ -133,9 +137,11 @@ steps:
 > Setting skip-lts-prepass: true skips the LTS runtime pre-pass, so the action won't proactively install the latest LTS runtime. The existing dotnet executable and host components will be used if present; on a clean machine, they will come from the requested SDK installation. Consequently, dotnet --info may report a different Host: Version than when the pre-pass runs.
 
 ## Using the `architecture` input
+
 Using the architecture input, it is possible to specify the required .NET SDK architecture. Possible values:  `x64`, `x86`, `arm64`, `amd64`, `arm`, `s390x`, `ppc64le`, `riscv64`. If the input is not specified, the architecture defaults to the host OS architecture (not all of the architectures are available on all platforms).
 
-**Example: Install multiple SDK versions for a specific architecture**
+###Example: Install multiple SDK versions for a specific architecture
+
 ```yml
 steps:
 - uses: actions/checkout@v7
@@ -217,6 +223,7 @@ steps:
 > When using `rollForward` in `global.json`, the `sdk.version` field must be a fully-qualified SDK version (e.g., `8.0.100`, `10.0.100`). Wildcard versions (e.g., `10.0.*`) and runtime-style versions (e.g., `8.0.0`) are not supported. See the [.NET SDK version specification](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json#version) for details.
 
 ## Caching NuGet Packages
+
 The action has a built-in functionality for caching and restoring dependencies. It uses [toolkit/cache](https://github.com/actions/toolkit/tree/main/packages/cache) under the hood for caching global packages data but requires less configuration settings. The `cache` input is optional, and caching is turned off by default.
 
 The action searches for [NuGet Lock files](https://learn.microsoft.com/nuget/consume-packages/package-references-in-project-files#locking-dependencies) (`packages.lock.json`) in the repository root, calculates their hash and uses it as a part of the cache key. If lock file does not exist, this action throws error. Use `cache-dependency-path` for cases when multiple dependency files are used, or they are located in different subdirectories.
@@ -299,7 +306,8 @@ jobs:
 > [!NOTE]
 > Unless a concrete version is specified in the [`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json) file, the latest .NET version installed on the runner (including preinstalled versions) will be used [by default](https://learn.microsoft.com/en-us/dotnet/core/versions/selection#the-sdk-uses-the-latest-installed-version). To control this behavior you may want to use temporary `global.json` files:
 
-**Matrix testing with temporary global.json creation**
+###Matrix testing with temporary global.json creation
+
 ```yml
 jobs:
   build:
@@ -371,6 +379,7 @@ steps:
 > It's the only way to push a package to nuget.org feed for macOS/Linux machines due to API key config store limitations.
 
 ## Using the `workloads` input
+
 The `workloads` input allows you to install .NET workloads as part of the SDK setup. Workloads provide additional platform tools and dependencies for frameworks. This action automatically runs `dotnet workload update` before installing the specified workloads to ensure manifests are refreshed and existing workloads are updated to their latest compatible versions.
 
 ```yaml
@@ -418,9 +427,9 @@ When the input is not set, the action reads the `DOTNET_CHECK_LATEST` environmen
 
 ### `dotnet-version`
 
-Using the **dotnet-version** output it's possible to get the installed by the action .NET SDK version. 
+Using the `dotnet-version` output it's possible to get the installed by the action .NET SDK version. 
 
-**Single version installation**
+####Single version installation
 
 In case of a single version installation, the `dotnet-version` output contains the version that is installed by the action.
 
@@ -432,7 +441,7 @@ In case of a single version installation, the `dotnet-version` output contains t
     - run: echo '${{ steps.stepid.outputs.dotnet-version }}' # outputs 8.0.416
 ```
 
-**Multiple version installation**
+####Multiple version installation
 
 In case of a multiple version installation, the `dotnet-version` output contains the latest version that is installed by the action.
 
@@ -445,7 +454,7 @@ In case of a multiple version installation, the `dotnet-version` output contains
           9.0.308
     - run: echo '${{ steps.stepid.outputs.dotnet-version }}' # outputs 9.0.308
 ```
-**Installation from global.json**
+####Installation from global.json
 
 When the `dotnet-version` input is used along with the `global-json-file` input, the `dotnet-version` output contains the version resolved from the `global.json`.
 
@@ -484,7 +493,8 @@ The default values of the `DOTNET_INSTALL_DIR` and `NUGET_PACKAGES` environment 
 | **Ubuntu** | `/usr/share/dotnet` | `~/.nuget/packages` |
 | **macOS** | `/Users/runner/.dotnet` | `~/.nuget/packages` |
 
-**Example usage of environment variable**:
+###Example usage of environment variable
+
 ```yml
 build:
   runs-on: ubuntu-latest
