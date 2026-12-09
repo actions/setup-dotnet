@@ -45,7 +45,7 @@ steps:
 > [!WARNING]
 > Unless a concrete version is specified in the [`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json) file, **_the latest .NET version installed on the runner (including preinstalled versions) will be used [by default](https://learn.microsoft.com/en-us/dotnet/core/versions/selection#the-sdk-uses-the-latest-installed-version)_**. Please refer to the [documentation](https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#supported-software) for the currently preinstalled .NET SDK versions.
 
-###Multiple version installation
+### Multiple version installation
 
 ```yml
 steps:
@@ -69,7 +69,7 @@ For exact preview/RC versions, release metadata selects the matching ASP.NET Cor
 
 `dotnet-runtime` doesn't change how the SDK is selected, so it doesn't suppress the SDK installation from `global.json`. For example, if only `dotnet-runtime` is set and the repository root contains a `global.json` file, the SDK version specified in that file is installed as well, and the `dotnet-version` output contains that SDK version.
 
-###Example: Install SDK 10 with runtimes 8 and 9
+### Example: Install SDK 10 with runtimes 8 and 9
 
 ```yml
 steps:
@@ -109,7 +109,7 @@ The optional `dotnet-channel` input specifies the source channel for the install
 > [!NOTE]
 > The `dotnet-channel` input applies to `latest` entries in `dotnet-version` or `dotnet-runtime`; otherwise it is ignored with a warning. For `dotnet-runtime`, an `A.B.Cxx` channel uses its `A.B` channel (e.g. `8.0.1xx` installs the latest `8.0` runtime), without affecting SDK installation.
 
-###Install latest LTS version
+### Install latest LTS version
 
 ```yaml
 steps:
@@ -140,7 +140,7 @@ steps:
 
 Using the architecture input, it is possible to specify the required .NET SDK architecture. Possible values:  `x64`, `x86`, `arm64`, `amd64`, `arm`, `s390x`, `ppc64le`, `riscv64`. If the input is not specified, the architecture defaults to the host OS architecture (not all of the architectures are available on all platforms).
 
-###Example: Install multiple SDK versions for a specific architecture
+### Example: Install multiple SDK versions for a specific architecture
 
 ```yml
 steps:
@@ -306,7 +306,7 @@ jobs:
 > [!NOTE]
 > Unless a concrete version is specified in the [`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json) file, the latest .NET version installed on the runner (including preinstalled versions) will be used [by default](https://learn.microsoft.com/en-us/dotnet/core/versions/selection#the-sdk-uses-the-latest-installed-version). To control this behavior you may want to use temporary `global.json` files:
 
-###Matrix testing with temporary global.json creation
+### Matrix testing with temporary global.json creation
 
 ```yml
 jobs:
@@ -429,7 +429,7 @@ When the input is not set, the action reads the `DOTNET_CHECK_LATEST` environmen
 
 Using the `dotnet-version` output it's possible to get the installed by the action .NET SDK version. 
 
-####Single version installation
+#### Single version installation
 
 In case of a single version installation, the `dotnet-version` output contains the version that is installed by the action.
 
@@ -441,7 +441,7 @@ In case of a single version installation, the `dotnet-version` output contains t
     - run: echo '${{ steps.stepid.outputs.dotnet-version }}' # outputs 8.0.416
 ```
 
-####Multiple version installation
+#### Multiple version installation
 
 In case of a multiple version installation, the `dotnet-version` output contains the latest version that is installed by the action.
 
@@ -454,7 +454,7 @@ In case of a multiple version installation, the `dotnet-version` output contains
           9.0.308
     - run: echo '${{ steps.stepid.outputs.dotnet-version }}' # outputs 9.0.308
 ```
-####Installation from global.json
+#### Installation from global.json
 
 When the `dotnet-version` input is used along with the `global-json-file` input, the `dotnet-version` output contains the version resolved from the `global.json`.
 
@@ -493,7 +493,7 @@ The default values of the `DOTNET_INSTALL_DIR` and `NUGET_PACKAGES` environment 
 | **Ubuntu** | `/usr/share/dotnet` | `~/.nuget/packages` |
 | **macOS** | `/Users/runner/.dotnet` | `~/.nuget/packages` |
 
-###Example usage of environment variable
+### Example usage of environment variable
 
 ```yml
 build:
