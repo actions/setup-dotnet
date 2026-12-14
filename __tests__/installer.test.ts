@@ -60,6 +60,7 @@ jest.unstable_mockModule('@actions/http-client', () => ({
     async getJson() {
       return {statusCode: 200, result: releasesIndex, headers: {}};
     }
+    dispose() {}
   }
 }));
 jest.unstable_mockModule('fs', () => {
