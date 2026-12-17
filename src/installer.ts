@@ -480,9 +480,15 @@ export abstract class DotnetInstallDir {
     return path.normalize(transformedPath);
   }
 
-  public static addToPath() {
-    core.addPath(process.env['DOTNET_INSTALL_DIR']!);
-    core.exportVariable('DOTNET_ROOT', process.env['DOTNET_INSTALL_DIR']);
+  public static addToPath(architecture?: string) {
+    const installDir = process.env['DOTNET_INSTALL_DIR']!;
+    core.addPath(installDir);
+    core.exportVariable('DOTNET_ROOT', installDir);
+    const effectiveArch = normalizeArch(architecture || os.arch());
+    core.exportVariable(
+      `DOTNET_ROOT_${effectiveArch.toUpperCase()}`,
+      installDir
+    );
   }
 
   public static setEnvironmentVariable() {

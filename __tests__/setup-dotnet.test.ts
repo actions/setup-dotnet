@@ -300,6 +300,7 @@ describe('setup-dotnet tests', () => {
           path.join(DotnetInstallDir.dirPath, architecture)
         );
         expect(DotnetInstallDir.addToPath).toHaveBeenCalledTimes(1);
+        expect(DotnetInstallDir.addToPath).toHaveBeenCalledWith(architecture);
       });
     });
 
@@ -380,6 +381,9 @@ describe('setup-dotnet tests', () => {
       await setup.run();
       expect(installDotnetSpy).toHaveBeenCalledTimes(1);
       expect(DotnetInstallDir.addToPath).toHaveBeenCalledTimes(1);
+      expect(DotnetInstallDir.addToPath).toHaveBeenCalledWith(
+        inputs['architecture']
+      );
     });
 
     it('should work with empty architecture input for auto-detection', async () => {

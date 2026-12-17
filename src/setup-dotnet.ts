@@ -158,7 +158,7 @@ export async function run() {
         installedDotnetVersions.push(installedVersion);
       }
       setDotnetInstallDir(architecture);
-      DotnetInstallDir.addToPath();
+      DotnetInstallDir.addToPath(architecture);
 
       const workloadsInput = core.getInput('workloads');
       if (workloadsInput) {
@@ -204,7 +204,7 @@ export async function run() {
       setDotnetInstallDir(architecture);
       // The SDK installation has already added the same directory to PATH.
       if (!versions.length) {
-        DotnetInstallDir.addToPath();
+        DotnetInstallDir.addToPath(architecture);
       }
     }
 
