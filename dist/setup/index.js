@@ -44295,9 +44295,12 @@ class DotnetInstallDir {
             : external_path_default().join(process.cwd(), installDir);
         return external_path_default().normalize(transformedPath);
     }
-    static addToPath() {
-        addPath(process.env['DOTNET_INSTALL_DIR']);
-        exportVariable('DOTNET_ROOT', process.env['DOTNET_INSTALL_DIR']);
+    static addToPath(architecture) {
+        const installDir = process.env['DOTNET_INSTALL_DIR'];
+        addPath(installDir);
+        exportVariable('DOTNET_ROOT', installDir);
+        const effectiveArch = normalizeArch(architecture || external_os_default().arch());
+        exportVariable(`DOTNET_ROOT_${effectiveArch.toUpperCase()}`, installDir);
     }
     static setEnvironmentVariable() {
         process.env['DOTNET_INSTALL_DIR'] = DotnetInstallDir.dirPath;
@@ -105811,7 +105814,7 @@ async function run() {
                 installedDotnetVersions.push(installedVersion);
             }
             setDotnetInstallDir(architecture);
-            DotnetInstallDir.addToPath();
+            DotnetInstallDir.addToPath(architecture);
             const workloadsInput = getInput('workloads');
             if (workloadsInput) {
                 const workloads = workloadsInput
@@ -105843,7 +105846,7 @@ async function run() {
             setDotnetInstallDir(architecture);
             // The SDK installation has already added the same directory to PATH.
             if (!versions.length) {
-                DotnetInstallDir.addToPath();
+                DotnetInstallDir.addToPath(architecture);
             }
         }
         const sourceUrl = getInput('source-url');

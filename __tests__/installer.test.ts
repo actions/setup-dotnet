@@ -1665,11 +1665,26 @@ describe('installer tests', () => {
     });
 
     describe('addToPath() tests', () => {
+      afterEach(() => {
+        delete process.env['DOTNET_INSTALL_DIR'];
+        delete process.env['DOTNET_ROOT'];
+        delete process.env['DOTNET_ROOT_X86'];
+        delete process.env['DOTNET_ROOT_X64'];
+        delete process.env['DOTNET_ROOT_ARM64'];
+        delete process.env[
+          `DOTNET_ROOT_${installer.normalizeArch(os.arch()).toUpperCase()}`
+        ];
+      });
+
       it(`should export DOTNET_ROOT env.var with value from DOTNET_INSTALL_DIR env.var`, async () => {
         process.env['DOTNET_INSTALL_DIR'] = 'fictitious/dotnet/install/dir';
         installer.DotnetInstallDir.addToPath();
         const dotnet_root = process.env['DOTNET_ROOT'];
         expect(dotnet_root).toBe(process.env['DOTNET_INSTALL_DIR']);
+        const defaultArch = installer.normalizeArch(os.arch()).toUpperCase();
+        expect(process.env[`DOTNET_ROOT_${defaultArch}`]).toBe(
+          process.env['DOTNET_INSTALL_DIR']
+        );
       });
 
       it(`should export value from DOTNET_INSTALL_DIR env.var to the PATH`, async () => {
@@ -1677,6 +1692,39 @@ describe('installer tests', () => {
         installer.DotnetInstallDir.addToPath();
         const path = process.env['PATH'];
         expect(path).toContain(process.env['DOTNET_INSTALL_DIR']);
+      });
+
+      it.each([
+        ['x86', 'DOTNET_ROOT_X86'],
+        ['x64', 'DOTNET_ROOT_X64'],
+        ['arm64', 'DOTNET_ROOT_ARM64'],
+        ['ia32', 'DOTNET_ROOT_X86'],
+        ['amd64', 'DOTNET_ROOT_X64']
+      ])(
+        'should export %s architecture as %s alongside DOTNET_ROOT',
+        (arch, expectedEnvVar) => {
+          const installDir = `fictitious/dotnet/${arch}`;
+          process.env['DOTNET_INSTALL_DIR'] = installDir;
+          installer.DotnetInstallDir.addToPath(arch);
+          expect(process.env['DOTNET_ROOT']).toBe(installDir);
+          expect(process.env[expectedEnvVar]).toBe(installDir);
+        }
+      );
+
+      it('should preserve DOTNET_ROOT_X86 when installing x86 then x64 while updating DOTNET_ROOT and DOTNET_ROOT_X64', () => {
+        const x86Dir = 'fictitious/dotnet/x86';
+        const x64Dir = 'fictitious/dotnet/x64';
+
+        process.env['DOTNET_INSTALL_DIR'] = x86Dir;
+        installer.DotnetInstallDir.addToPath('x86');
+        expect(process.env['DOTNET_ROOT']).toBe(x86Dir);
+        expect(process.env['DOTNET_ROOT_X86']).toBe(x86Dir);
+
+        process.env['DOTNET_INSTALL_DIR'] = x64Dir;
+        installer.DotnetInstallDir.addToPath('x64');
+        expect(process.env['DOTNET_ROOT']).toBe(x64Dir);
+        expect(process.env['DOTNET_ROOT_X64']).toBe(x64Dir);
+        expect(process.env['DOTNET_ROOT_X86']).toBe(x86Dir);
       });
     });
 
