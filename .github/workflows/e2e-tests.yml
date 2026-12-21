@@ -57,17 +57,17 @@ jobs:
       - name: Clear toolcache
         shell: pwsh
         run: __tests__/clear-toolcache.ps1 ${{ runner.os }}
-      - name: Setup dotnet 8.0.416, 8.0.x, 9.0.308 and 10.0.101
+      - name: Setup dotnet 8.0.416, 8.0.x, 9.0.308 and 10.0.116
         uses: ./
         with:
           dotnet-version: |
             8.0.416
             8.0.x
             9.0.308
-            10.0.101
+            10.0.116
       - name: Verify dotnet
         shell: pwsh
-        run: __tests__/verify-dotnet.ps1 -Patterns "^8.0.416$", "^9.0.308$", "^10.0.101$", "^8.0"
+        run: __tests__/verify-dotnet.ps1 -Patterns "^8.0.416$", "^9.0.308$", "^10.0.116$", "^8.0"
   test-setup-full-version:
     runs-on: ${{ matrix.operating-system }}
     strategy:
@@ -92,17 +92,17 @@ jobs:
         uses: ./
         with:
           dotnet-version: 9.0.308
-      - name: Setup dotnet 10.0.101
+      - name: Setup dotnet 10.0.116
         uses: ./
         with:
-          dotnet-version: 10.0.101
+          dotnet-version: 10.0.116
           # We are including this variable to force the generation of the nuget config file to verify that it is created in the correct place
           source-url: https://api.nuget.org/v3/index.json
         env:
           NUGET_AUTH_TOKEN: NOTATOKEN
       - name: Verify dotnet
         shell: pwsh
-        run: __tests__/verify-dotnet.ps1 -Patterns "^10.0.101$", "^9.0.308$" -CheckNugetConfig
+        run: __tests__/verify-dotnet.ps1 -Patterns "^10.0.116$", "^9.0.308$" -CheckNugetConfig
   test-setup-without-patch-version:
     runs-on: ${{ matrix.operating-system }}
     strategy:
@@ -381,7 +381,7 @@ jobs:
         shell: bash
         run: |
           mkdir subdirectory
-          echo '/* should support comments */ {"sdk":{"version": "10.0.101"}} // should support comments' > ./subdirectory/global.json
+          echo '/* should support comments */ {"sdk":{"version": "10.0.116"}} // should support comments' > ./subdirectory/global.json
       - name: Setup dotnet
         uses: ./
         with:
@@ -513,11 +513,11 @@ jobs:
         shell: pwsh
         run: __tests__/clear-toolcache.ps1 ${{ runner.os }}
 
-      - name: Setup dotnet 10.0.101
+      - name: Setup dotnet 10.0.116
         uses: ./
         id: step1
         with:
-          dotnet-version: '10.0.101'
+          dotnet-version: '10.0.116'
 
       - name: Verify value of the dotnet-version output
         shell: pwsh
@@ -546,19 +546,19 @@ jobs:
         shell: pwsh
         run: __tests__/clear-toolcache.ps1 ${{ runner.os }}
 
-      - name: Setup dotnet 8.0.402, 9.0.308, 10.0.101
+      - name: Setup dotnet 8.0.402, 9.0.308, 10.0.116
         uses: ./
         id: step2
         with:
           dotnet-version: |
-            10.0.101
+            10.0.116
             9.0.308
             8.0.402
 
       - name: Verify value of the dotnet-version output
         shell: pwsh
         run: |
-          $version = "10.0.101"
+          $version = "10.0.116"
           if (-not ($version -eq '${{steps.step2.outputs.dotnet-version}}')) { throw "Unexpected output value" }
 
   test-proxy:
@@ -608,16 +608,16 @@ jobs:
       - name: Clear toolcache
         shell: pwsh
         run: __tests__/clear-toolcache.ps1 ${{ runner.os }}
-      - name: Setup dotnet 10.0.101
+      - name: Setup dotnet 10.0.116
         uses: ./
         with:
-          dotnet-version: 10.0.101
+          dotnet-version: 10.0.116
           source-url: https://api.nuget.org/v3/index.json
         env:
           NUGET_AUTH_TOKEN: NOTATOKEN
       - name: Verify dotnet
         shell: pwsh
-        run: __tests__/verify-dotnet.ps1 -Patterns "^10.0.101$" -CheckNugetConfig
+        run: __tests__/verify-dotnet.ps1 -Patterns "^10.0.116$" -CheckNugetConfig
 
   test-sequential-version-installation:
     runs-on: ${{ matrix.operating-system }}
@@ -633,7 +633,7 @@ jobs:
             macos-15-intel
           ]
         lower-version: ['9.0.308']
-        higher-version: ['10.0.101']
+        higher-version: ['10.0.116']
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -717,12 +717,12 @@ jobs:
             8.0.416
             8.0.x
             9.0.308
-            10.0.101
+            10.0.116
           architecture: ${{ matrix.arch }}
 
       - name: Verify dotnet
         shell: pwsh
-        run: __tests__/verify-dotnet.ps1 -Patterns "^8.0.416$", "^9.0.308$", "^10.0.101$", "^8.0"
+        run: __tests__/verify-dotnet.ps1 -Patterns "^8.0.416$", "^9.0.308$", "^10.0.116$", "^8.0"
 
   test-setup-latest-version:
     runs-on: ${{ matrix.operating-system }}
