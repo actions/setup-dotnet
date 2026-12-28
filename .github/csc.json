@@ -14,6 +14,18 @@
                     "fromPath": 7
                 }
             ]
+        },
+        {
+            "owner": "nuget",
+            "pattern": [
+                {
+                    "regexp": "^\\s*(?:\\d+>\\s*)?([^\\s].*?\\.[a-z]*proj)\\s*:\\s+(error|warning)\\s+(NU\\d{4}):\\s+(\\S(?:.*?\\S)?)(?:\\s+\\[[^\\]]+\\.(?:[a-z]*proj|slnx?)\\])?\\s*$",
+                    "file": 1,
+                    "severity": 2,
+                    "code": 3,
+                    "message": 4
+                }
+            ]
         }
     ]
 }
