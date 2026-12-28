@@ -95,3 +95,77 @@ describe('csc tests', () => {
     10000
   );
 });
+
+describe('project-level NuGet diagnostics', () => {
+  test.each([
+    {
+      input:
+        'D:\\a\\repo\\repo\\Tests\\Tests.csproj : warning NU1506: Duplicate PackageVersion items found: Example.Package 1.0.0, Example.Package 1.0.0.',
+      file: 'D:\\a\\repo\\repo\\Tests\\Tests.csproj',
+      severity: 'warning',
+      code: 'NU1506',
+      message:
+        'Duplicate PackageVersion items found: Example.Package 1.0.0, Example.Package 1.0.0.'
+    },
+    {
+      input:
+        '   20>/workspace/a project/App.fsproj: error NU1101: Unable to find package Example. [/workspace/App.sln]',
+      file: '/workspace/a project/App.fsproj',
+      severity: 'error',
+      code: 'NU1101',
+      message: 'Unable to find package Example.'
+    },
+    {
+      input:
+        'src/App.vbproj : warning NU1608: Package Example uses dependency range [1.0, 2.0).',
+      file: 'src/App.vbproj',
+      severity: 'warning',
+      code: 'NU1608',
+      message: 'Package Example uses dependency range [1.0, 2.0).'
+    }
+  ])('annotates without inventing a source position: $input', expected => {
+    const matches = cscFile.problemMatcher.flatMap(({pattern}) => {
+      const fields = pattern[0];
+      const match = new RegExp(fields.regexp).exec(expected.input);
+      if (!match) {
+        return [];
+      }
+      return [
+        {
+          file: match[fields.file],
+          severity: match[fields.severity],
+          code: match[fields.code],
+          message: match[fields.message],
+          line: 'line' in fields ? match[fields.line!] : undefined,
+          column: 'column' in fields ? match[fields.column!] : undefined
+        }
+      ];
+    });
+    expect(matches).toEqual([
+      {
+        file: expected.file,
+        severity: expected.severity,
+        code: expected.code,
+        message: expected.message,
+        line: undefined,
+        column: undefined
+      }
+    ]);
+  });
+
+  test.each([
+    'App.csproj : warning MSB4011: A target was imported twice.',
+    'Program.cs : warning NU1608: No project path.',
+    'App.csproj(12,4): warning NU1506: Has a source position. [App.csproj]',
+    'App.csproj : warning NU1506: '
+  ])(
+    'does not treat an unrelated or incomplete line as project-level: %s',
+    input => {
+      const matcher = cscFile.problemMatcher.find(
+        ({owner}) => owner === 'nuget'
+      );
+      expect(matcher).toBeDefined();
+      expect(new RegExp(matcher!.pattern[0].regexp).test(input)).toBe(false);
+    }
+  );
+});
